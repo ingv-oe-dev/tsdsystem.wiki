@@ -107,6 +107,7 @@ The full installation will also install:
 > For security reasons, if you choose a full installation, the "compose" of the Grafana service will require a prior creation under `tsdsystem` folder of the file `.grafana_admin_password` containing the password used by the Grafana `admin` user. This action negate the use of default password `admin` indicated from [official documentation](https://grafana.com/docs/grafana/latest/setup-grafana/sign-in-to-grafana/) to access in the Grafana interface.
 >
 
+### Expose the service on Internet
 A full installation using `docker-compose.full.yml` is recommended to expose the service on Internet (default port `80/443` respectively for `http/https`). To expose on Internet, the installation server needs the certificate files into the `tsdsystem/docker/nginx` directory, called:
 - `server.key`
 - `server.crt`
@@ -125,6 +126,7 @@ A full installation using `docker-compose.full.yml` is recommended to expose the
 >```
 >At this point you have the desired couple of files needed to continue the installation.
 
+### Terminal command
 For a full installation run:
 - `docker compose -f docker-compose.full.yml up -d`
 
