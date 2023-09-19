@@ -10,6 +10,8 @@ From the welcome page (http://localhost/tsdws/) go to "_Sign in_" link. In the b
 >**Note for adminstrator**: if the SMTP configuration has been correctly set within the `.env` file, the system will send:
 >1. a registration email to the user who wishes to register
 >1. an email to the administrator (at the address indicated in `ADMIN_EMAIL` in the `.env` file) containing a link to confirm registration and enable the registered user to access the interface with minimal permissions.
+>
+>All users will be identified by a numeric ID (integer) that administrator can use in REST API endpoints
 
 ## [GUIDE FOR ADMIN] Authorize the user to manipulate the Timeseries resource
 To ensure that a user can record a new time series, enter values and read its contents, it is necessary to configure the relevant permissions. 
@@ -18,7 +20,7 @@ This can be done by user interface from welcome page (http://localhost/tsdws/) s
 The equivalent operation can be done by REST API with a command like the following (example in cURL):
 ```
 curl -X 'POST' \
-  'https://localhost/tsdws/users/**<user_id>**/permissions' \
+  'https://localhost/tsdws/users/<USER_ID>/permissions' \
   -H 'accept: application/json' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -36,9 +38,12 @@ curl -X 'POST' \
 }'
 ```
 
-The model for permissions is described using [JSON schema](https://json-schema.org/) at the following url: https://github.com/ingv-oe-dev/tsdsystem/blob/master/src/tsdws/json-schemas/resource_permissions.json
+The model for the permissions is described by the [JSON schema](https://json-schema.org/) provided at the following url: https://github.com/ingv-oe-dev/tsdsystem/blob/master/src/tsdws/json-schemas/resource_permissions.json
 
 # Using REST API
+
+A complete description of the REST API is provided using [Swagger UI](https://swagger.io/tools/swagger-ui/). From welcome page it can be reach from "_Swagger UI_" links group under "_TSDSystem_".
+
 ## Authorization through JWT tokens (JSON Web Tokens)
 If requests to the web service are made from the web interface provided, the authorizations and permissions assigned to users are recognized through the information contained in the session (valued during login into the interface).
 Any other request that does not come from the web interface requires an authorization **token**.
@@ -81,13 +86,13 @@ Recording a new time series can be done via the endpoint:
 
 http://localhost/tsdws/timeseries
 
-passing a JSON as per the example shown below.
+passing a JSON like the one shown below.
 
 ### HTTP call example (POST):
 ```
 POST /tsdws/timeseries HTTP/1.1
 Host: localhost
-Authorization: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjI0LCJuYmYiOjE2NTcxOTM0MDAsImV4cCI6MTY1OTc4NTQwMH0.yZP7bsgLYgn_4Ys4fQiuvL2Y5mPF4PpyP3YQ1CGAF7 4
+Authorization: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjI0LCJuYmYiOjE2NTcxOTM0MDAsImV4cCI6MTY1OTc4NTQwMH0.yZP7bsgLYgn_4Ys4fQ iuvL2Y5mPF4PpyP3YQ1CGAF74
 Content-Type: application/json
 Content Length: 496
 {
@@ -114,9 +119,9 @@ Content Length: 496
      ]
 }
 ```
-The example shown indicates that the series with name (`name`) "*weather_metrics*" must be saved in a specific `schema` "*test*" (if it does not exist it creates it), and has a sampling rate of 60 seconds ( see `sampling` field - *used by the TimescaleDB database to understand what type of partitioning to use for the tables that will contain the values*).
+The example shown indicates that the series with name (`name`) "*weather_metrics*" must be saved in a specific `schema` (or catalog) named "*test*" (if it does not exist it creates it), and has a sampling rate of 60 seconds ( see `sampling` field - *used by the TimescaleDB database to understand what type of partitioning to use for the tables that will contain the values*).
 
-The `columns` field lists the metrics relating to the time series (e.g. in the case of multiparametric series). It is represented by an array of pairs (`name`, `type`), where for `name` (*string* of length < 255 characters) only lowercase letters, numbers and underscores are allowed, and for `type` ( *string*) indicates any numeric format accepted by PostGreSQL (e.g. *smallint* | *integer* | *double precision*). **In the most common case it is an array of length = 1** (univariate series).
+The `columns` field lists the metrics related to the time series (e.g. in the case of multiparametric series). It is represented by an array of pairs (`name`, `type`), where only lowercase letters, numbers and underscores are allowed for `name` (*string* of length < 255 characters). `type` ( *string*) indicates any numeric format accepted by PostGreSQL (in this framework limited only to *smallint* | *integer* | *double precision*). **In the most common case it is an array of length = 1** (univariate series).
 > **It is not necessary to indicate the time column** (created by default with the name `time`).
 
 If the `columns` field is not specified, the web service will use `value` as the default column (assuming it is a univariate series), of the type:
