@@ -4,9 +4,9 @@
 <img alt="image" src="https://github.com/ingv-oe-dev/tsdsystem/assets/43577958/c33f3943-745a-49e1-b3b3-32c270d623f5" width="50%">
 </p>
 
-This wiki is intended to support users from installation to the utilization, both as normal or administrator users.
+This wiki is intended to support users from installation to the utilization, both as **normal** or **administrator** users.
 
-The current page give a panoramic view of the framework to understand the TSDSystem structure and paradigm, in the hope of granting the best utilization of the software through the enabled REST API.
+The current page gives a panoramic view of the framework in order to understand the TSDSystem structure and paradigm, hoping to grant a best utilization of the software through the enabled REST API.
 
 # Introduction
 The TSDSystem born at [INGV Osservatorio Etneo](https://www.ct.ingv.it/) to organize different data sources, such as volcanological, geophysical, and geochemical data collected among the study of volcanic activity. 
