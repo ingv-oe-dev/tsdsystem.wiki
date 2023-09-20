@@ -422,20 +422,20 @@ Authorization: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjE2LCJuYmYiOjE2
     "records": 12
 }
 ```
-Again, the main information resides in the `data` field, composed of an array for each requested column of the series (in this example only one `b0_5` of the twelve columns is requested). The column relating to time is indicated with the `timestamp` key, while the other columns (of values) refer the name assigned during registration.
+Again, the main information resides in the `data` field, composed of an array for each requested column of the series (_in this example only one `b0_5` of the twelve columns is requested_). The column relating to time is indicated with the `timestamp` key, while the other columns (of values) refer the name assigned during registration.
 >**Note**: The default name for univariate series is `value`, so in the most common case the `data` field will be in the following format:
 >```
->"date": {
+>"data": {
 >     {
 >         "timestamp": [],
 >         "value": []
 >     }
 >}
 >```
-The `params` field of the response summarizes the type of request in JSON format. Note that some parameters values are not necessarily specified by the user, but they take a default value, such as `transpose` (by default `false`). In particular, regarding this last parameter, if it is set to `true`, the response to the request will be like the following, i.e. with the `data` field "transposed":
+The `params` field of the response summarizes the type of request in JSON format. Note that some parameters values are not necessarily specified by the user, but they take a default value, such as `transpose` (by default `false`). In particular, regarding this last parameter, if it is set to `true`, the response to the request will be like the following (see `data` "transposed"):
 ```
 {
-  "additional_info": { ... },
+  "additional_info": { ... }, // hidden for brevity
   "data":
     [
       {
@@ -512,8 +512,159 @@ The `params` field of the response summarizes the type of request in JSON format
 }
 ```
 > Default querystring parameters (if not specified):
-> - If `time_bucket` and `aggregate` are not specified, the web server will return all records with `time` between `starttime` and `endtime`, without applying any aggregation (or subsampling) function.
+> - If `time_bucket` and `aggregate` are not specified, the web server will return all records with `timestamp` between `starttime` and `endtime`, without applying any aggregation (or subsampling) function.
 > - If `starttime` and `endtime` are not specified either, the default period selected will be the last 24 hours.
 > - If the `columns` array is not specified, the web service will return the values of all metrics (columns).
 > - If `timeformat` is not specified, the date format will follow the [ISO 8601](https://www.w3.org/TR/NOTE-datetime) standard.
 > - If `transpose` is not specified, the default value is `false` to make the response as small a byte size as possible. In fact, with `transpose=false`, data will be presented per column within the `data` section: one array for the timestamps (`timestamp`), one for _column 1_, one for _column 2_, etc. up to _column N_ (all having the same length). Otherwise the data will be returned in a single array containing many records of the type `{"time": "YYYY-MM-DDThh:mm:ss.000+00:00", "colname1": "val1", "colname2": "val2", ..., "colnameN": "valN"}` (try `transpose=true` to see the difference)
+
+## Upload via CSV file
+It is possible to insert data into the TSDSystem by uploading CSV files.
+
+The endpoint to use in this case will be:
+
+http://localhost/tsdws/timeseries/uploadFromFile
+
+If the user chooses to upload data to an already registered time series, then he must indicate the timeseries identifier (`id`), otherwise the input of the request to the web service must contain some necessary information such as ` schema` and `name` and/or other optional ones (`sampling`, `public`, `with_tz`) of the new series to be recorded, similarly to what was seen in the [Register a new Timeseries](#Register-a-new-Timeseries) section, **except for the input `columns`**, which is automatically identified using the `delimiter` parameters.
+
+>**Note**: Column names and data are automatically identified by specifying the `delimiter` to **minimize user input error**.
+>
+>If the user wants to have control over the definition of the names and types of the columns of the series, he can always first register it via a request POST to http://localhost/tsdws/timeseries and then upload the data via CSV file using the `id` returned from the registration.
+
+Also in this case, the type of data insertion can be of type:
+- `IGNORE` (do not replace data for records containing the same timestamp as the input data)
+- `UPDATE` (overwrites the data for records containing the same timestamp as the input data).
+
+### CSV file structure
+Elements to respect for correct loading of the CSV file:
+- The file must have a first header line where the names of the columns are listed.
+- Column names can be _"quoted"_ (single or double quote) or not: the quotes will be ignored when reading.
+- There must be a column named "`time`" to indicate sampling times (default `UTC`) in a format compatible with the standard [ISO 8601](https://www.w3.org/TR/NOTE-datetime) (the use of the timezone `TZD` depends on previous timeseries registration with `with_tz` input parameter set to `true`).
+- Each row must have the same number of columns indicated in the first row and delimited by the character indicated in `delimiter`, which is equivalent to say that each row must contain the same number of delimiter characters.
+
+All _**non-numeric**_ values contained between two delimiter characters will be treated as `NULL` values.
+
+An example is shown below.
+
+#### Preview CSV file
+```
+"time","pressure_hpa","temp_c"
+2022-12-23 12:51:55.527,84.1590,25.1
+2022-12-23 12:52:55.527,,24.9
+2022-12-23 12:53:55.527,null,25.0
+2022-12-23 12:54:55.527,NaN,25.1
+2022-12-23 12:55:55.527,84.2189,25.0
+2022-12-23 12:56:55.527,84.6172,25.1
+2022-12-23 12:57:55.527,84.7179,25.1
+2022-12-23 12:58:55.527,84.8600,25.1
+...
+```
+
+### Example of HTTP call (POST) in `cURL` of an already registered timeseries:
+```
+curl -X 'POST' \
+   'http://localhost/tsdws/timeseries/uploadFromFile' \
+   -H 'accept: application/json' \
+   -H 'Content-Type: multipart/form-data' \
+   -F 'id=02dc3fa2-0699-42f3-9ba3-31d1e31b9a21' \
+   -F 'insert=IGNORE' \
+   -F 'file=@huge.csv;type=text/csv' \
+   -F 'delimiter=,'
+```
+### Example of successful response:
+```
+{
+   "params": {
+     "id": "02dc3fa2-0699-42f3-9ba3-31d1e31b9a21",
+     "insert": "IGNORE",
+     "delimiter": ",",
+     "file": {
+       "name": "huge.csv",
+       "full_path": "huge.csv",
+       "type": "text/csv",
+       "tmp_name": "C:\\Windows\\Temp\\phpFACC.tmp",
+       "error": 0,
+       "size": 1603890
+     },
+     "timeIdx": 0,
+     "columns": [
+       {
+         "name": "pressure_hpa",
+         "type": "double precision"
+       },
+       {
+         "name": "temp_c",
+         "type": "double precision"
+       }
+     ],
+     "colnames": [
+       "time",
+       "pressure_hpa",
+       "temp_c"
+     ],
+     "metadata": {
+       "columns": [
+         {
+           "name": "pressure_hpa",
+           "type": "double precision"
+         },
+         {
+           "name": "tempc",
+           "type": "double precision"
+         }
+       ]
+     }
+   },
+   "data": {
+    "insertion": {
+      "inserted_rows": 0,
+      "chunks": [
+        {
+          "status": true,
+          "rows": 0,
+          "updatedTimeseriesTable": true,
+          "chunk_idx": 10000,
+          "chunk_size": 10000
+        },
+        {
+          "status": true,
+          "rows": 0,
+          "updatedTimeseriesTable": true,
+          "chunk_idx": 20000,
+          "chunk_size": 10000
+        },
+        {
+          "status": true,
+          "rows": 0,
+          "updatedTimeseriesTable": true,
+          "chunk_idx": 30000,
+          "chunk_size": 10000
+        },
+        {
+          "status": true,
+          "rows": 0,
+          "updatedTimeseriesTable": true,
+          "chunk_idx": 40000,
+          "chunk_size": 10000
+        },
+        {
+          "status": true,
+          "rows": 0,
+          "updatedTimeseriesTable": true,
+          "chunk_idx": 44641,
+          "chunk_size": 4641
+        }
+      ]
+    }
+  },
+  "error": null,
+  "statusCode": 207
+}
+```
+
+The main information of the response will always reside in the `data` section, which reports the details of the insertion in the `insertion` field, and in `registration` field the eventual registration of a new timeseries.
+
+As you can see from the example, data insertion is carried out *in chunks* of 10000 records at a time, and for each of them the relative outcome is reported.
+
+# Additional information
+For any other details on the use of the TSDSystem REST web service, please refer to the [Swagger](http://localhost/swagger/tsdsystem) interface set up by the system itself at the local address of the web interface: http://localhost/swagger/tsdsystem .
