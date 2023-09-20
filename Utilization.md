@@ -81,8 +81,8 @@ email=useremail%40mail.provider&password=mypassword&scope=timeseries-edit
 ```
 Once you have the JWT token, put it in the `Authorization` field of the header of the HTTP requests.
 
-## Record a new Timeseries
-Recording a new time series can be done via the endpoint:
+## Register a new Timeseries
+The registration of a new time series can be done via the endpoint:
 
 http://localhost/tsdws/timeseries
 
@@ -195,12 +195,12 @@ The successful response to the above request will be a JSON like the following:
 The main information resides in the `data` field, which indicates the `id` of the new recorded time series.
 >**Note**: If a time series with the same `schema` and `name` already exists, then the request will respond with a `"statusCode":207`, indicating that no new records were inserted. Moreover, the `data` field of the response will indicate `"rows":0` and the content of `id` field will be the identifier of the time series already registered with the same `schema` and `name`.
 
-## List of recorded Timeseries
+## List of registered Timeseries
 The same endpoint:
 
 http://localhost/tsdws/timeseries
 
-can be used to make an HTTP `GET` request to obtain the list of all recorded time series.
+can be used to make an HTTP `GET` request to obtain the list of all registered time series.
 ```
 GET /tsdws/timeseries HTTP/1.1
 Host: localhost
@@ -208,7 +208,7 @@ Authorization: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjE2LCJuYmYiOjE2
 Content-Type: application/json
 ```
 
-## Insert values on a recorded Timeseries
+## Insert values for a registered Timeseries
 Inserting the values of a time series can be done via an HTTP `POST` request to the URL composed as follows:
 
 http://localhost/tsdws/timeseries/{id}/values?insert=[IGNORE|UPDATE]
@@ -257,3 +257,263 @@ The main information resides in the `data` field, which indicates the number of 
 > To do this, the user registering the time series must set the `with_tz` field (boolean = `TRUE`). In this case the underlying PostGreSQL table will be created with a "`time`" column of type `TIMESTAMP WITH TIME ZONE` and the values returned during data requests will be returned with the TZD used.
 >
 > **Default**: If this option is not used or if `with_tz` = `FALSE` is specified, the system will treat the times as **UTC** saving them in a "`time`" column of type `TIMESTAMP WITHOUT TIME ZONE`.
+
+## Read values of a Timeseries
+To read the inserted values, the same endpoint is always used:
+
+http://localhost/tsdws/timeseries/{id}/values
+
+but the HTTP request is of type `GET`.
+In the *querystring* part of the URL it is possible to pass some parameters to specify for example the desired period, sampling, the type of aggregation function etc. For details, see the [Swagger](https://localhost/swagger-ui/dist/tsdsystem.php#/timeseries/get_timeseries__id__values) interface provided.
+
+### HTTP (GET) call example (timeseries described by 16 columns):
+```
+GET /tsdws/timeseries/063f7a37-67e2-403c-adcd-9e0804d3d6ea/values?request_id=33443847-2369-46b3-95bf-f807c45e021b&title=%20Untitled%20request%20-%200&id=063f7a37-67e2-403c-adcd-9e0804d3d6ea&aggregate=AVG&time_bucket=5%20minutes&columns%5B%5D=b0_5&starttime=2023-09-20%2009%3A00%3A00&endtime=2023-09-20%2010%3A00%3A00 HTTP/1.1
+Host: localhost
+Authorization: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjE2LCJuYmYiOjE2NTcxOTM2NDUsImV4cCI6MTY1OTc4NTY0NX0.dwqyDfFLH7MDnXi2bOJWuGsYf8kNcwEcIg2 IUBecOyU
+```
+### Successfull response:
+```
+{
+    "params": {
+        "id": "063f7a37-67e2-403c-adcd-9e0804d3d6ea",
+        "request_id": "33443847-2369-46b3-95bf-f807c45e021b",
+        "aggregate": "AVG",
+        "time_bucket": "5 minutes",
+        "columns": [
+            {
+                "name": "b0_5"
+            }
+        ],
+        "starttime": "2023-09-20 09:00:00",
+        "endtime": "2023-09-20 10:00:00",
+        "exact_match": false,
+        "transpose": false,
+        "timeformat": "ISO8601"
+    },
+    "data": {
+        "timestamp": [
+            "2023-09-20T09:00:00.000+00:00",
+            "2023-09-20T09:05:00.000+00:00",
+            "2023-09-20T09:10:00.000+00:00",
+            "2023-09-20T09:15:00.000+00:00",
+            "2023-09-20T09:20:00.000+00:00",
+            "2023-09-20T09:25:00.000+00:00",
+            "2023-09-20T09:30:00.000+00:00",
+            "2023-09-20T09:35:00.000+00:00",
+            "2023-09-20T09:40:00.000+00:00",
+            "2023-09-20T09:45:00.000+00:00",
+            "2023-09-20T09:50:00.000+00:00",
+            "2023-09-20T09:55:00.000+00:00"
+        ],
+        "b0_5": [
+            0.13819628571428572,
+            0.10722853333333335,
+            0.1266392,
+            0.12639542857142858,
+            0.12052273333333335,
+            0.1045535,
+            0.13867571428571426,
+            0.11224946666666669,
+            0.15531275,
+            null,
+            null,
+            null
+        ]
+    },
+    "error": null,
+    "statusCode": 200,
+    "additional_info": {
+        "id": "063f7a37-67e2-403c-adcd-9e0804d3d6ea",
+        "sampling": 20,
+        "public": true,
+        "with_tz": false,
+        "first_time": null,
+        "last_time": "2023-09-20T09:42:34.000+00:00",
+        "last_value": {
+            "b0_5": 0.121192,
+            "b1_5": 0.141458,
+            "b2_5": 0.20065,
+            "b3_5": 0.147016,
+            "b4_5": 0.111744,
+            "b5_5": 0.109721,
+            "b6_5": 0.094341,
+            "b7_5": 0.04689,
+            "b8_5": 0.030813,
+            "b9_5": 0.025644,
+            "time": "2023-09-20T09:42:34",
+            "b10_5": 0.023847,
+            "b11_5": 0.015912,
+            "b12_5": 0.015657,
+            "b13_5": 0.01404,
+            "b14_5": 0.031897,
+            "b15_5": 0.02105
+        },
+        "n_samples": 828700,
+        "metadata": {
+            "columns": [
+                {
+                    "name": "b0_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b1_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b2_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b3_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b4_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b5_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b6_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b7_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b8_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b9_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b10_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b11_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b12_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b13_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b14_5",
+                    "type": "double precision"
+                },
+                {
+                    "name": "b15_5",
+                    "type": "double precision"
+                }
+            ]
+        }
+    },
+    "records": 12
+}
+```
+Again, the main information resides in the `data` field, composed of an array for each requested column of the series (in this example only one `b0_5` of the twelve columns is requested). The column relating to time is indicated with the `timestamp` key, while the other columns (of values) refer the name assigned during registration.
+>**Note**: The default name for univariate series is `value`, so in the most common case the `data` field will be in the following format:
+>```
+>"date": {
+>     {
+>         "timestamp": [],
+>         "value": []
+>     }
+>}
+>```
+The `params` field of the response summarizes the type of request in JSON format. Note that some parameters values are not necessarily specified by the user, but they take a default value, such as `transpose` (by default `false`). In particular, regarding this last parameter, if it is set to `true`, the response to the request will be like the following, i.e. with the `data` field "transposed":
+```
+{
+  "additional_info": { ... },
+  "data":
+    [
+      {
+      "b0_5": 1,38196285714286E+16.0,
+      "timestamp": "2023-09-20T09:00:00.000+00:00"
+      },
+      {
+      "b0_5": 1,07228533333333E+16.0,
+      "timestamp": "2023-09-20T09:05:00.000+00:00"
+      },
+      {
+      "b0_5": 1266392.0,
+      "timestamp": "2023-09-20T09:10:00.000+00:00"
+      },
+      {
+      "b0_5": 1,26395428571429E+16.0,
+      "timestamp": "2023-09-20T09:15:00.000+00:00"
+      },
+      {
+      "b0_5": 1,20522733333333E+16.0,
+      "timestamp": "2023-09-20T09:20:00.000+00:00"
+      },
+      {
+      "b0_5": 1045535.0,
+      "timestamp": "2023-09-20T09:25:00.000+00:00"
+      },
+      {
+      "b0_5": 1,38675714285714E+16.0,
+      "timestamp": "2023-09-20T09:30:00.000+00:00"
+      },
+      {
+      "b0_5": 1,12249466666667E+16.0,
+      "timestamp": "2023-09-20T09:35:00.000+00:00"
+      },
+      {
+      "b0_5": 1,43132133333333E+16.0,
+      "timestamp": "2023-09-20T09:40:00.000+00:00"
+      },
+      {
+      "b0_5": 1094235.0,
+      "timestamp": "2023-09-20T09:45:00.000+00:00"
+      },
+      {
+      "b0_5": null,
+      "timestamp": "2023-09-20T09:50:00.000+00:00"
+      },
+      {
+      "b0_5": null,
+      "timestamp": "2023-09-20T09:55:00.000+00:00"
+      }
+    ],
+  "error": null,
+  "params":
+    {
+    "aggregate": "AVG",
+    "columns":
+      [
+        {
+        "name": "b0_5"
+        }
+      ],
+    "endtime": "2023-09-20 10:00:00",
+    "exact_match": false,
+    "id": "063f7a37-67e2-403c-adcd-9e0804d3d6ea",
+    "request_id": "33443847-2369-46b3-95bf-f807c45e021b",
+    "starttime": "2023-09-20 09:00:00",
+    "time_bucket": "5 minutes",
+    "timeformat": "ISO8601",
+    "title": " Untitled request - 0",
+    "transpose": true
+    },
+  "records": 12,
+  "statusCode": 200
+}
+```
+> Default querystring parameters (if not specified):
+> - If `time_bucket` and `aggregate` are not specified, the web server will return all records with `time` between `starttime` and `endtime`, without applying any aggregation (or subsampling) function.
+> - If `starttime` and `endtime` are not specified either, the default period selected will be the last 24 hours.
+> - If the `columns` array is not specified, the web service will return the values of all metrics (columns).
+> - If `timeformat` is not specified, the date format will follow the [ISO 8601](https://www.w3.org/TR/NOTE-datetime) standard.
+> - If `transpose` is not specified, the default value is `false` to make the response as small a byte size as possible. In fact, with `transpose=false`, data will be presented per column within the `data` section: one array for the timestamps (`timestamp`), one for _column 1_, one for _column 2_, etc. up to _column N_ (all having the same length). Otherwise the data will be returned in a single array containing many records of the type `{"time": "YYYY-MM-DDThh:mm:ss.000+00:00", "colname1": "val1", "colname2": "val2", ..., "colnameN": "valN"}` (try `transpose=true` to see the difference)
