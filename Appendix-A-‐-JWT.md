@@ -7,7 +7,7 @@ Here is an example of a JWT token:
 eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiMSIsInRpbWUiOjE1NzQwOTI2NzV9.OMKykcfk9kRdp46dpNuR9hh1UODvrfIKhZMEUEeSPEQ
 ```
 
-A token consists of three parts, separated by dots (“.”):
+A token consists of three parts, separated by dots (`.`):
 1. [Header](#header)
 2. [Payload](#payload)
 3. [Signature](#signature)
@@ -16,8 +16,8 @@ In each part, data are organized in standard JSON format and encoded with the Ba
 
 ## Header
 The header typically consists of two parts: 
-1. the type of the token (“typ”), which is JWT, 
-2. and the signing algorithm being used (“alg”), such as `HMAC+SHA256` ([RFC 4634](https://tools.ietf.org/html/rfc4634)) or `RSA`:
+1. the type of the token (`typ`), which is JWT, 
+2. and the signing algorithm being used (`alg`), such as `HMAC+SHA256` ([RFC 4634](https://tools.ietf.org/html/rfc4634)) or `RSA`:
 ```
 {
   "typ": "JWT",
