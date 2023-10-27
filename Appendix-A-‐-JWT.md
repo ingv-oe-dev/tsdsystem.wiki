@@ -1,6 +1,8 @@
 # JWT structure
 
-[JSON Web Token](https://jwt.io/) (JWT) is an open standard ([RFC 7519](https://tools.ietf.org/html/rfc7519)) that defines a compact and self-contained way for securely transmitting information between parties as a JSON object (https://jwt.io/introduction/). This information can be verified and trusted because it is digitally signed (JWS, [RFC 7515](https://tools.ietf.org/html/rfc7515)). JWTs can be signed using a secret (with the HMAC algorithm – [RFC 2104](https://tools.ietf.org/html/rfc2104)) or a public/private key pair using RSA [4]. The JWT is a security token (or string) designed to contain all the information (claims) that the server needs in order to authorize a request. For example, it may contain the user's ID or e-mail address, the token expiration date (therefore of the user authentication), the user's privileges (if he is an administrator or a normal user) and other customizable information, according to the application context. 
+[JSON Web Token](https://jwt.io/) (JWT) is an open standard ([RFC 7519](https://tools.ietf.org/html/rfc7519)) that defines a compact and self-contained way for securely transmitting information between parties as a JSON object (https://jwt.io/introduction/). This information can be verified and trusted because it is digitally signed (JWS, [RFC 7515](https://tools.ietf.org/html/rfc7515)). JWTs can be signed using a secret (with the HMAC algorithm – [RFC 2104](https://tools.ietf.org/html/rfc2104)) or a public/private key pair using RSA [4]. 
+
+The JWT is a security token (or string) designed to contain all the information (claims) that the server needs in order to authorize a request. For example, it may contain the user's ID or e-mail address, the token expiration date (therefore of the user authentication), the user's privileges (if he is an administrator or a normal user) and other customizable information, according to the application context. 
 
 Here is an example of a JWT token:
 ```
