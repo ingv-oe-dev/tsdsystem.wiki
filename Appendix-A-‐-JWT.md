@@ -36,11 +36,37 @@ The second part of the token is the payload, which contains the claims. This par
 In our example, the decoded payload contains private claims only:
 ```
 {
-  "user_id": "1",
-  "time": 1574092675
+  "user_id": "16",
+  "nbf": 1670858583,
+  "exp": 1673450583,
+  "rights": {
+    "resources": {
+	"channels": {
+        …
+      }
+	…
+	"timeseries": {
+        "ip": [ … ],
+        "read": {
+          "enabled": true
+        },
+        "permissions": {
+          "target" : "nets",
+	    "id" : [ … ],
+          "priority" : 0,
+	    "settings" : {
+            "last_days": false,
+            "start_period": "2022-01-01",
+            "end_period": "2022-07-01",
+            "number_of_days": null
+          },
+        }
+      }
+    }
+  }
 }
 ```
-where `user_id` uniquely identifies the token's user, and `time` relates to the token's generation time. Note that all the information contained in the header and in the payload parts can be read by anyone just decoding it by the `base64` method. Therefore, it is advisable to avoid "secret" information in these parts.
+where `user_id` uniquely identifies the token's user, and `nbf` relates to the token's generation time. Note that all the information contained in the header and in the payload parts can be read by anyone just decoding it by the `base64` method. Therefore, it is advisable to avoid "secret" information in these parts.
 
 ## Signature
 To ensure the validity of a token, a JWT is "signed" on server side. The signature allows the server to recognize the authenticity of the token. The string contained into the signature part is encoded using the method indicated at key `alg`, in the header part. In our example, to add the signature with the `HMAC+SHA256` method, the following inputs are required:
